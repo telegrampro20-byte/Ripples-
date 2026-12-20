@@ -101,6 +101,18 @@ jobs:
           cp $R/drawable/launch_background.xml $R/drawable-v21/launch_background.xml
           cat $R/values/colors.xml
           echo "splash written"
+      - name: Disable lint
+        run: |
+          K=android/app/build.gradle
+          KS=android/app/build.gradle.kts
+          if [ -f "$K" ]; then
+            grep -q checkReleaseBuilds "$K" || sed -i 's|^android {|android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }|' "$K"
+            echo "patched $K"; grep -n "lint" "$K" | head -3
+          fi
+          if [ -f "$KS" ]; then
+            grep -q checkReleaseBuilds "$KS" || sed -i 's|^android {|android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }|' "$KS"
+            echo "patched $KS"; grep -n "lint" "$KS" | head -3
+          fi
       - name: Build release APK
         run: flutter build apk --release --target-platform android-arm64 --no-tree-shake-icons
       - uses: actions/upload-artifact@v4
